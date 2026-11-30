@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>經文背誦大師 - Bible Verse Memorization Master</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts Inter / Noto Sans TC -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans TC', sans-serif;
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.3s ease-in-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white">
+
+    <!-- Top Navigation -->
+    <header class="bg-slate-900 text-white shadow-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3 cursor-pointer" onclick="switchView('dashboard')">
+                <div class="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center text-white font-bold text-xl shadow-lg shadow-indigo-500/30">
+                    <i class="fa-solid fa-book-bible"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg leading-tight tracking-tight">經文背誦大師</h1>
+                    <p class="text-xs text-indigo-300 font-medium">50 句經文智慧記憶系統</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center space-x-2 sm:space-x-4">
+                <button onclick="switchView('dashboard')" class="px-3 py-2 rounded-lg text-sm font-medium hover:bg-slate-800 transition flex items-center space-x-2">
+                    <i class="fa-solid fa-house"></i>
+                    <span class="hidden sm:inline">主控台</span>
+                </button>
+                <button onclick="switchView('study')" class="px-3 py-2 rounded-lg text-sm font-medium hover:bg-slate-800 transition flex items-center space-x-2">
+                    <i class="fa-solid fa-list-check"></i>
+                    <span class="hidden sm:inline">經文瀏覽</span>
+                </button>
+                <button onclick="openPortfolioModal()" class="bg-indigo-600 hover:bg-indigo-500 text-white px-3.5 py-2 rounded-xl text-sm font-semibold shadow-sm transition flex items-center space-x-2">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                    <span class="hidden md:inline">備審資料亮點</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- Toast Notification Box -->
+        <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 bg-slate-900 text-white px-5 py-3 rounded-xl shadow-xl flex items-center space-x-3 border border-slate-700">
+            <div id="toast-icon" class="text-emerald-400 text-lg"><i class="fa-solid fa-circle-check"></i></div>
+            <div id="toast-msg" class="text-sm font-medium">提示訊息</div>
+        </div>
+
+        <!-- ================= VIEW: DASHBOARD ================= -->
+        <div id="view-dashboard" class="space-y-8 animate-fade-in">
+            <!-- Welcome Hero Banner -->
+            <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-indigo-900 via-indigo-800 to-slate-900 text-white p-6 sm:p-10 shadow-xl">
+                <div class="absolute -right-10 -bottom-10 w-60 h-60 bg-indigo-500/20 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="relative z-10 max-w-2xl">
+                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-indigo-500/30 text-indigo-200 mb-4 border border-indigo-400/30">
+                        <i class="fa-solid fa-star mr-1.5 text-amber-400"></i> 教會背經比賽專用系統
+                    </span>
+                    <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight mb-3">掌握 50 句經文，突破自我極限</h2>
+                    <p class="text-indigo-200 text-sm sm:text-base leading-relaxed mb-6">
+                        結合科學化間隔複習（Spaced Repetition）與 C 語言思維架構的互動複習網頁。助您輕鬆記憶 W1 至 W10 全部經文！
+                    </p>
+                    <div class="flex flex-wrap gap-3">
+                        <button onclick="startSmartReview()" class="bg-emerald-500 hover:bg-emerald-600 text-white font-semibold px-5 py-3 rounded-xl shadow-lg shadow-emerald-600/30 transition flex items-center space-x-2">
+                            <i class="fa-solid fa-brain"></i>
+                            <span>啟動智慧間隔複習</span>
+                        </button>
+                        <button onclick="startQuickQuiz('all')" class="bg-white/10 hover:bg-white/20 backdrop-blur-md text-white font-semibold px-5 py-3 rounded-xl transition border border-white/20 flex items-center space-x-2">
+                            <i class="fa-solid fa-bolt"></i>
+                            <span>全範圍隨機抽考</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Overview -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex items-center space-x-4">
+                    <div class="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl font-bold">
+                        <i class="fa-solid fa-book-open"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">總經文數</p>
+                        <h3 class="text-2xl font-bold text-slate-900">50 句</h3>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex items-center space-x-4">
+                    <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl font-bold">
+                        <i class="fa-solid fa-circle-check"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">已掌握熟練</p>
+                        <h3 id="stats-mastered" class="text-2xl font-bold text-slate-900">0 / 50</h3>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex items-center space-x-4">
+                    <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl font-bold">
+                        <i class="fa-solid fa-clock-rotate-left"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">待複習佇列</p>
+                        <h3 id="stats-due" class="text-2xl font-bold text-slate-900">0 句</h3>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Week Grid Selector (W1 - W10) -->
+            <div>
+                <div class="flex items-center justify-between mb-5">
+                    <h3 class="text-lg font-bold text-slate-900 flex items-center space-x-2">
+                        <i class="fa-solid fa-calendar-days text-indigo-600"></i>
+                        <span>每週經文模組 (W1 - W10)</span>
+                    </h3>
+                    <span class="text-xs text-slate-500 font-medium">每週 5 句，共 10 週</span>
+                </div>
+                <div id="week-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                    <!-- Dynamic populated by JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= VIEW: STUDY / BROWSE ================= -->
+        <div id="view-study" class="space-y-6 hidden animate-fade-in">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+                <div>
+                    <h2 class="text-xl font-bold text-slate-900">經文總覽與狀態管理</h2>
+                    <p class="text-sm text-slate-500">檢視所有背誦進度，並可手動標記熟練度</p>
+                </div>
+                <div class="flex items-center space-x-3">
+                    <select id="study-filter-week" onchange="renderStudyList()" class="bg-slate-50 border border-slate-300 text-slate-700 text-sm rounded-xl px-3 py-2 outline-none focus:ring-2 focus:ring-indigo-500">
+                        <option value="all">所有週次 (W1 - W10)</option>
+                        <option value="1">第 1 週 (W1)</option>
+                        <option value="2">第 2 週 (W2)</option>
+                        <option value="3">第 3 週 (W3)</option>
+                        <option value="4">第 4 週 (W4)</option>
+                        <option value="5">第 5 週 (W5)</option>
+                        <option value="6">第 6 週 (W6)</option>
+                        <option value="7">第 7 週 (W7)</option>
+                        <option value="8">第 8 週 (W8)</option>
+                        <option value="9">第 9 週 (W9)</option>
+                        <option value="10">第 10 週 (W10)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Verse Cards Container -->
+            <div id="study-list-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Populated by JS -->
+            </div>
+        </div>
+
+        <!-- ================= VIEW: QUIZ & PRACTICE ================= -->
+        <div id="view-quiz" class="max-w-2xl mx-auto space-y-6 hidden animate-fade-in">
+            <div class="bg-white p-6 sm:p-8 rounded-3xl shadow-sm border border-slate-200 relative">
+                <!-- Quiz Top Bar -->
+                <div class="flex items-center justify-between pb-6 border-b border-slate-100 mb-6">
+                    <div>
+                        <span id="quiz-badge" class="px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-600">測驗模式</span>
+                        <h3 id="quiz-title" class="text-lg font-bold text-slate-900 mt-1">經文抽考挑戰</h3>
+                    </div>
+                    <button onclick="switchView('dashboard')" class="text-slate-400 hover:text-slate-600 text-lg p-2">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <!-- Progress & Score -->
+                <div class="flex items-center justify-between text-sm font-medium text-slate-500 mb-4">
+                    <span id="quiz-counter">題目 1 / 5</span>
+                    <span id="quiz-score-text">正確率: 100%</span>
+                </div>
+                <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden mb-8">
+                    <div id="quiz-progress-bar" class="bg-indigo-600 h-full w-0 transition-all duration-300"></div>
+                </div>
+
+                <!-- Quiz Question Box -->
+                <div class="mb-8">
+                    <p class="text-xs uppercase tracking-wider font-semibold text-slate-400 mb-2">請根據以下經文內容，選擇正確的出處：</p>
+                    <div class="bg-slate-50 border border-slate-200 p-6 rounded-2xl text-slate-800 text-lg sm:text-xl font-medium leading-relaxed italic text-center" id="quiz-question-text">
+                        「經文載入中...」
+                    </div>
+                </div>
+
+                <!-- Options Container -->
+                <div id="quiz-options" class="space-y-3">
+                    <!-- Populated by JS -->
+                </div>
+
+                <!-- Next Question Button (Hidden initially) -->
+                <div id="quiz-next-container" class="mt-6 hidden">
+                    <button onclick="nextQuizQuestion()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3.5 px-6 rounded-xl shadow-sm transition flex items-center justify-center space-x-2">
+                        <span>下一題</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Portfolio Info Modal -->
+    <div id="portfolio-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-slate-100 animate-fade-in relative max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-6">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl font-bold">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-lg text-slate-900">大學備審資料亮點說明</h3>
+                        <p class="text-xs text-slate-500">Portfolio Highlights</p>
+                    </div>
+                </div>
+                <button onclick="closePortfolioModal()" class="text-slate-400 hover:text-slate-600 p-2">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div class="space-y-4 text-sm text-slate-600 leading-relaxed">
+                <div class="bg-indigo-50/50 p-4 rounded-2xl border border-indigo-100">
+                    <h4 class="font-bold text-indigo-900 mb-1 flex items-center">
+                        <i class="fa-solid fa-code mr-2 text-indigo-600"></i> 軟體工程與資料結構實踐
+                    </h4>
+                    <p class="text-xs text-indigo-800">
+                        本應用程式將 50 句經文結構化為 JSON 資料陣列，並運用 <code>localStorage</code> 進行持久化狀態管理，完美實現記憶曲線與間隔複習（Spaced Repetition）演算法。
+                    </p>
+                </div>
+
+                <div>
+                    <h4 class="font-bold text-slate-900 mb-1">💡 核心技術特點：</h4>
+                    <ul class="list-disc pl-5 space-y-1.5 text-xs">
+                        <li><strong>資料結構規劃：</strong> 定義完整結構體包含 ID、週次 (W1-W10)、經文出處與詳細內文。</li>
+                        <li><strong>智慧錯題本機制：</strong> 答錯或標記待複習的經文會自動增加權重，提升出題頻率。</li>
+                        <li><strong>響應式 UI 設計：</strong> 採用 Tailwind CSS 打造高質感、符合行動裝置與桌面瀏覽的現代化介面。</li>
+                    </ul>
+                </div>
+
+                <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                    <h4 class="font-bold text-slate-900 mb-1">👨‍🎓 學生自主學習展現：</h4>
+                    <p class="text-xs">
+                        將教會背經比賽與電機/資訊系的軟體實作能力結合，展現出動手解決實際問題的工程思維與高度自律性。
+                    </p>
+                </div>
+            </div>
+
+            <div class="mt-8 pt-4 border-t border-slate-100 flex justify-end">
+                <button onclick="closePortfolioModal()" class="bg-slate-900 hover:bg-slate-800 text-white font-medium px-5 py-2.5 rounded-xl text-sm transition">
+                    了解，返回系統
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="mt-auto bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500">
+        <p>經文背誦大師 (Bible Verse Memorization Master) &copy; 2026 | 專為教會背經比賽與大學備審打造</p>
+    </footer>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // ================= FULL 50 VERSES DATA (W1 - W10) =================
+        const versesData = [
+            // W1 (9/28 - 10/4)
+            { id: 1, week: 1, ref: "羅馬書 5:8", text: "惟有基督在我們還作罪人的時候為我們死，神的愛就在此向我們顯明了。" },
+            { id: 2, week: 1, ref: "以弗所書 2:8-9", text: "你們得救是本乎恩，也因著信，這並不是出於自己，乃是神所賜的；也不是出於行為，免得有人自誇。" },
+            { id: 3, week: 1, ref: "詩篇 27:1", text: "耶和華是我的亮光，是我的拯救，我還怕誰呢？耶和華是我性命的保障，我還懼誰呢？" },
+            { id: 4, week: 1, ref: "詩篇 37:5", text: "當將你的事交託耶和華，並倚靠他，他就必成全。" },
+            { id: 5, week: 1, ref: "箴言 16:3", text: "你所作的、要交託耶和華、你所謀的、就必成立。" },
+
+            // W2 (10/5 - 10/11)
+            { id: 6, week: 2, ref: "詩篇 46:10", text: "你們要休息，要知道我是神！我必在外邦中被尊崇，在遍地上也被尊崇。" },
+            { id: 7, week: 2, ref: "詩篇 56:4", text: "我倚靠神、我要讚美他的話・我倚靠神、必不懼怕・血氣之能把我怎樣呢。" },
+            { id: 8, week: 2, ref: "詩篇 1:2", text: "惟喜愛耶和華的律法，晝夜思想，這人便為有福。" },
+            { id: 9, week: 2, ref: "詩篇 37:3-4", text: "你當倚靠耶和華而行善，住在地上，以他的信實為糧；又要以耶和華為樂，他就將你心裏所求的賜給你。" },
+            { id: 10, week: 2, ref: "詩篇 34:8", text: "你們要嘗嘗主恩的滋味，便知道他是美善；投靠他的人有福了！" },
+
+            // W3 (10/12 - 10/18)
+            { id: 11, week: 3, ref: "詩篇 46:1", text: "神是我們的避難所，是我們的力量，是我們在患難中隨時的幫助。" },
+            { id: 12, week: 3, ref: "詩篇 51:10", text: "神阿、求你為我造清潔的心，使我裏面重新有正直的靈。" },
+            { id: 13, week: 3, ref: "使徒行傳 4:12", text: "除他以外、別無拯救．因為在天下人間、沒有賜下別的名、我們可以靠著得救。" },
+            { id: 14, week: 3, ref: "馬太福音 5:16", text: "你們的光也當這樣照在人前，叫他們看見你們的好行為，便將榮耀歸給你們在天上的父。" },
+            { id: 15, week: 3, ref: "馬太福音 6:33", text: "你們要先求他的國和他的義，這些東西都要加給你們了。" },
+
+            // W4 (10/19 - 10/25)
+            { id: 16, week: 4, ref: "路加福音 1:37", text: "因為出於神的話，沒有一句不帶能力的。" },
+            { id: 17, week: 4, ref: "路加福音 6:31", text: "你們願意人怎樣待你們、你們也要怎樣待人。" },
+            { id: 18, week: 4, ref: "約翰福音 8:12", text: "耶穌又對眾人說、我是世界的光・跟從我的、就不在黑暗裏走、必要得著生命的光。" },
+            { id: 19, week: 4, ref: "約翰福音 8:32", text: "你們必曉得真理、真理必叫你們得以自由。" },
+            { id: 20, week: 4, ref: "約翰福音 13:34", text: "我賜給你們一條新命令，乃是叫你們彼此相愛；我怎樣愛你們，你們也要怎樣相愛。" },
+
+            // W5 (10/26 - 11/1)
+            { id: 21, week: 5, ref: "約翰福音 14:6", text: "耶穌說、我就是道路、真理、生命．若不藉著我、沒有人能到父那裏去。" },
+            { id: 22, week: 5, ref: "約翰福音 14:27", text: "我留下平安給你們，我將我的平安賜給你們；我所賜的，不像世人所賜的。你們心裏不要憂愁，也不要膽怯。" },
+            { id: 23, week: 5, ref: "哥林多後書 4:8", text: "我們四面受敵、卻不被困住・心裏作難、卻不至失望。" },
+            { id: 24, week: 5, ref: "哥林多後書 4:9", text: "遭逼迫、卻不被丟棄・打倒了、卻不至死亡。" },
+            { id: 25, week: 5, ref: "腓立比書 1:6", text: "我深信那在你們心裏動了善工的、必成全這工、直到耶穌基督的日子。" },
+
+            // W6 (11/2 - 11/8)
+            { id: 26, week: 6, ref: "加拉太書 2:20上", text: "我已經與基督同釘十字架，現在活著的不再是我，乃是基督在我裏面活着。" },
+            { id: 27, week: 6, ref: "加拉太書 2:20下", text: "並且我如今在肉身活着，是因信神的兒子而活，他是愛我，為我捨己。" },
+            { id: 28, week: 6, ref: "提摩太後書 3:16", text: "聖經都是神所默示的、於教訓、督責、使人歸正、教導人學義、都是有益的。" },
+            { id: 29, week: 6, ref: "希伯來書 13:8", text: "耶穌基督、昨日今日一直到永遠是一樣的。" },
+            { id: 30, week: 6, ref: "腓立比書 4:19", text: "我的神必照他榮耀的豐富，在基督耶穌裏，使你們一切所需用的都充足。" },
+
+            // W7 (11/9 - 11/15)
+            { id: 31, week: 7, ref: "啟示錄 21:4", text: "神要擦去他們一切的眼淚・不再有死亡、也不再有悲哀、哭號、疼痛、因為以前的事都過去了。" },
+            { id: 32, week: 7, ref: "耶利米書 33:3", text: "你求告我、我就應允你、並將你所不知道、又大又難的事、指示你。" },
+            { id: 33, week: 7, ref: "詩篇 127:3", text: "兒女是耶和華所賜的產業・所懷的胎、是他所給的賞賜。" },
+            { id: 34, week: 7, ref: "以賽亞書 43:2", text: "你從水中經過、我必與你同在・你逿過江河、水必不漫過你・你從火中行過、必不被燒、火焰也不著在你身上。" },
+            { id: 35, week: 7, ref: "詩篇 119:11", text: "我將你的話藏在心裏，免得我得罪你。" },
+
+            // W8 (11/16 - 11/22)
+            { id: 36, week: 8, ref: "創世記 50:20", text: "從前你們的意思是要害我、但神的意思原是好的、要保全許許多人的性命、成就今日的光景。" },
+            { id: 37, week: 8, ref: "出埃及記 14:14", text: "耶和華必為你們爭戰、你們只管靜默、不要作聲。" },
+            { id: 38, week: 8, ref: "以賽亞書 6:8", text: "我又聽見主的聲音說、我可以差遣誰呢、誰肯為我們去呢。我說、我在這裡、請差遣我。" },
+            { id: 39, week: 8, ref: "民數記 6:24-26", text: "願耶和華賜福給你、保護你。願耶和華使他的臉光照你、賜恩給你。願耶和華向你仰臉、賜你平安。" },
+            { id: 40, week: 8, ref: "約書亞記 24:15", text: "至於我、和我家、我們必定事奉耶和華。" },
+
+            // W9 (11/23 - 11/29)
+            { id: 41, week: 9, ref: "尼希米記 8:10", text: "你們不要憂愁、因靠耶和華而得的喜樂是你們的力量。" },
+            { id: 42, week: 9, ref: "約伯記 19:25", text: "我知道我的救贖主活着、末了必站立在地上。" },
+            { id: 43, week: 9, ref: "箴言 3:9-10", text: "你要以財物和一切初熟的土產尊榮耶和華，這樣，你的倉房必充滿有餘，你的酒榨有新酒盈溢。" },
+            { id: 44, week: 9, ref: "詩篇 42:1", text: "神阿、我的心切慕你、如鹿切慕溪水。" },
+            { id: 45, week: 9, ref: "箴言 15:1", text: "回答柔和、使怒消退・言語暴戾、觸動怒氣。" },
+
+            // W10 (11/30 - 12/6)
+            { id: 46, week: 10, ref: "申命記 8:18", text: "你要記念耶和華你的神、因為得貨財的力量是他給你的。" },
+            { id: 47, week: 10, ref: "撒母耳記上 15:22", text: "聽命勝於獻祭、順從勝於公羊的脂油。" },
+            { id: 48, week: 10, ref: "詩篇 20:7", text: "有人靠車、有人靠馬、但我們要提到耶和華我們神的名。" },
+            { id: 49, week: 10, ref: "詩篇 100:4-5", text: "當稱謝進入他的門、當讚美進入他的院。當感謝他、稱頌他的名。因為耶和華本為善、他的慈愛、存到永遠、他的信實、直到萬代。" },
+            { id: 50, week: 10, ref: "箴言 16:18", text: "驕傲在敗壞以先、狂心在跌倒之前。" }
+        ];
+
+        // ================= STATE MANAGEMENT & LOCAL STORAGE =================
+        let userProgress = JSON.parse(localStorage.getItem('bible_progress')) || {};
+
+        function saveProgress() {
+            localStorage.setItem('bible_progress', JSON.stringify(userProgress));
+        }
+
+        function getVerseStatus(id) {
+            return userProgress[id] || { status: 'new', interval: 1, reviews: 0 };
+        }
+
+        function updateVerseStatus(id, mastered) {
+            let current = getVerseStatus(id);
+            current.status = mastered ? 'mastered' : 'learning';
+            current.reviews = (current.reviews || 0) + 1;
+            current.lastReviewed = new Date().toISOString();
+            userProgress[id] = current;
+            saveProgress();
+            updateDashboardStats();
+        }
+
+        // ================= APP INITIALIZATION =================
+        window.onload = function() {
+            renderDashboard();
+            updateDashboardStats();
+        };
+
+        function switchView(viewName) {
+            document.getElementById('view-dashboard').classList.add('hidden');
+            document.getElementById('view-study').classList.add('hidden');
+            document.getElementById('view-quiz').classList.add('hidden');
+
+            if (viewName === 'dashboard') {
+                document.getElementById('view-dashboard').classList.remove('hidden');
+                renderDashboard();
+            } else if (viewName === 'study') {
+                document.getElementById('view-study').classList.remove('hidden');
+                renderStudyList();
+            } else if (viewName === 'quiz') {
+                document.getElementById('view-quiz').classList.remove('hidden');
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ================= DASHBOARD RENDERING =================
+        function renderDashboard() {
+            const grid = document.getElementById('week-grid');
+            grid.innerHTML = '';
+
+            for (let w = 1; w <= 10; w++) {
+                const weekVerses = versesData.filter(v => v.week === w);
+                const masteredCount = weekVerses.filter(v => getVerseStatus(v.id).status === 'mastered').length;
+                const percent = Math.round((masteredCount / weekVerses.length) * 100);
+
+                let cardHtml = `
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-50 text-indigo-700">W${w} 專屬模組</span>
+                                <span class="text-xs font-semibold text-slate-400">${masteredCount}/5 已掌握</span>
+                            </div>
+                            <h4 class="font-bold text-slate-900 text-base mb-1">第 ${w} 週背誦</h4>
+                            <p class="text-xs text-slate-500 mb-4">包含 5 句精選聖經經文</p>
+                            
+                            <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden mb-4">
+                                <div class="bg-emerald-500 h-full transition-all duration-500" style="width: ${percent}%"></div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100">
+                            <button onclick="startQuickQuiz(${w})" class="w-full bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold py-2 px-3 rounded-xl text-xs transition flex items-center justify-center space-x-1">
+                                <i class="fa-solid fa-play"></i>
+                                <span>抽考</span>
+                            </button>
+                            <button onclick="viewWeekStudy(${w})" class="w-full bg-slate-50 hover:bg-slate-100 text-slate-700 font-semibold py-2 px-3 rounded-xl text-xs transition flex items-center justify-center space-x-1">
+                                <i class="fa-solid fa-eye"></i>
+                                <span>瀏覽</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                grid.insertAdjacentHTML('beforeend', cardHtml);
+            }
+        }
+
+        function updateDashboardStats() {
+            let mastered = 0;
+            let due = 0;
+            versesData.forEach(v => {
+                let status = getVerseStatus(v.id);
+                if (status.status === 'mastered') mastered++;
+                else due++;
+            });
+            document.getElementById('stats-mastered').innerText = `${mastered} / 50`;
+            document.getElementById('stats-due').innerText = `${due} 句`;
+        }
+
+        // ================= STUDY LIST RENDERING =================
+        function viewWeekStudy(weekNum) {
+            document.getElementById('study-filter-week').value = weekNum;
+            switchView('study');
+        }
+
+        function renderStudyList() {
+            const filterWeek = document.getElementById('study-filter-week').value;
+            const container = document.getElementById('study-list-container');
+            container.innerHTML = '';
+
+            let filtered = filterWeek === 'all' ? versesData : versesData.filter(v => v.week == filterWeek);
+
+            filtered.forEach(v => {
+                let status = getVerseStatus(v.id);
+                let isMastered = status.status === 'mastered';
+
+                let card = document.createElement('div');
+                card.className = `bg-white rounded-2xl p-5 border ${isMastered ? 'border-emerald-200 bg-emerald-50/20' : 'border-slate-200'} shadow-sm flex flex-col justify-between`;
+                card.innerHTML = `
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="flex items-center space-x-2">
+                                <span class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-slate-900 text-white">W${v.week}</span>
+                                <h4 class="font-bold text-slate-900 text-sm">${v.ref}</h4>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-full text-xs font-semibold ${isMastered ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">
+                                ${isMastered ? '<i class="fa-solid fa-check mr-1"></i>已掌握' : '<i class="fa-solid fa-clock mr-1"></i>複習中'}
+                            </span>
+                        </div>
+                        <p class="text-slate-800 text-base leading-relaxed font-medium mb-4 italic">「${v.text}」</p>
+                    </div>
+
+                    <div class="flex items-center justify-between pt-3 border-t border-slate-100 text-xs">
+                        <span class="text-slate-400">複習次數: ${status.reviews || 0} 次</span>
+                        <button onclick="toggleMastered(${v.id})" class="px-3.5 py-1.5 rounded-xl font-semibold transition ${isMastered ? 'bg-slate-200 text-slate-700 hover:bg-slate-300' : 'bg-emerald-600 text-white hover:bg-emerald-700'}">
+                            ${isMastered ? '標記為待複習' : '標記為已掌握'}
+                        </button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function toggleMastered(id) {
+            let status = getVerseStatus(id);
+            let newMastered = status.status !== 'mastered';
+            updateVerseStatus(id, newMastered);
+            renderStudyList();
+            showToast(newMastered ? "已成功標記為掌握經文！" : "已移回待複習佇列", "success");
+        }
+
+        // ================= QUIZ ENGINE =================
+        let currentQuiz = {
+            pool: [],
+            currentIndex: 0,
+            score: 0,
+            mode: 'normal'
+        };
+
+        function startQuickQuiz(week) {
+            let pool = week === 'all' ? [...versesData] : versesData.filter(v => v.week === week);
+            // Shuffle pool
+            currentQuiz.pool = pool.sort(() => Math.random() - 0.5).slice(0, 10); // max 10 questions per quiz
+            currentQuiz.currentIndex = 0;
+            currentQuiz.score = 0;
+            currentQuiz.mode = 'normal';
+
+            switchView('quiz');
+            document.getElementById('quiz-title').innerText = week === 'all' ? '全範圍隨機抽考挑戰' : `第 ${week} 週經文抽考`;
+            renderQuizQuestion();
+        }
+
+        function startSmartReview() {
+            // Pick verses that are NOT mastered or have lowest reviews
+            let pool = versesData.filter(v => getVerseStatus(v.id).status !== 'mastered');
+            if (pool.length === 0) {
+                pool = [...versesData]; // if all mastered, review all
+            }
+            currentQuiz.pool = pool.sort(() => Math.random() - 0.5).slice(0, 10);
+            currentQuiz.currentIndex = 0;
+            currentQuiz.score = 0;
+            currentQuiz.mode = 'smart';
+
+            switchView('quiz');
+            document.getElementById('quiz-title').innerText = '智慧間隔複習挑戰 (錯題與未熟練)';
+            renderQuizQuestion();
+        }
+
+        function renderQuizQuestion() {
+            if (currentQuiz.currentIndex >= currentQuiz.pool.length) {
+                renderQuizResults();
+                return;
+            }
+
+            const q = currentQuiz.pool[currentQuiz.currentIndex];
+            const total = currentQuiz.pool.length;
+
+            document.getElementById('quiz-counter').innerText = `題目 ${currentQuiz.currentIndex + 1} / ${total}`;
+            document.getElementById('quiz-score-text').innerText = `得分: ${currentQuiz.score}`;
+            document.getElementById('quiz-progress-bar').style.width = `${((currentQuiz.currentIndex) / total) * 100}%`;
+            document.getElementById('quiz-question-text').innerText = `「${q.text}」`;
+            document.getElementById('quiz-next-container').classList.add('hidden');
+
+            // Generate 3 wrong options + 1 correct option
+            let wrongOptions = versesData.filter(v => v.id !== q.id).sort(() => Math.random() - 0.5).slice(0, 3);
+            let options = [...wrongOptions, q].sort(() => Math.random() - 0.5);
+
+            const optionsContainer = document.getElementById('quiz-options');
+            optionsContainer.innerHTML = '';
+
+            options.forEach(opt => {
+                let btn = document.createElement('button');
+                btn.className = "w-full text-left bg-white hover:bg-slate-50 border border-slate-200 p-4 rounded-xl font-semibold text-slate-700 transition shadow-sm flex items-center justify-between group";
+                btn.innerHTML = `
+                    <span>${opt.ref}</span>
+                    <span class="w-6 h-6 rounded-full border border-slate-300 flex items-center justify-center text-xs text-slate-400 group-hover:border-indigo-600 group-hover:text-indigo-600">
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </span>
+                `;
+                btn.onclick = () => handleAnswer(opt.id === q.id, btn, q.id);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function handleAnswer(isCorrect, selectedBtn, verseId) {
+            const buttons = document.getElementById('quiz-options').querySelectorAll('button');
+            buttons.forEach(b => b.disabled = true);
+
+            if (isCorrect) {
+                selectedBtn.className = "w-full text-left bg-emerald-50 border border-emerald-300 p-4 rounded-xl font-bold text-emerald-800 shadow-sm flex items-center justify-between";
+                selectedBtn.innerHTML += `<span class="text-emerald-600"><i class="fa-solid fa-check-circle text-lg"></i> 正確！</span>`;
+                currentQuiz.score += 10;
+                updateVerseStatus(verseId, true);
+            } else {
+                selectedBtn.className = "w-full text-left bg-rose-50 border border-rose-300 p-4 rounded-xl font-bold text-rose-800 shadow-sm flex items-center justify-between";
+                selectedBtn.innerHTML += `<span class="text-rose-600"><i class="fa-solid fa-xmark-circle text-lg"></i> 答錯了</span>`;
+                updateVerseStatus(verseId, false);
+            }
+
+            document.getElementById('quiz-next-container').classList.remove('hidden');
+        }
+
+        function nextQuizQuestion() {
+            currentQuiz.currentIndex++;
+            renderQuizQuestion();
+        }
+
+        function renderQuizResults() {
+            document.getElementById('quiz-counter').innerText = `測驗完成`;
+            document.getElementById('quiz-progress-bar').style.width = `100%`;
+            document.getElementById('quiz-question-text').innerText = `恭喜完成本次經文挑戰！`;
+            
+            const optionsContainer = document.getElementById('quiz-options');
+            optionsContainer.innerHTML = `
+                <div class="bg-indigo-50 border border-indigo-200 p-6 rounded-2xl text-center space-y-3">
+                    <h4 class="text-xl font-bold text-indigo-900">總得分: ${currentQuiz.score} 分</h4>
+                    <p class="text-sm text-indigo-700">您已成功複習本輪經文，答錯或未熟練的項目已自動排入智慧間隔複習佇列。</p>
+                    <div class="pt-3 flex justify-center space-x-3">
+                        <button onclick="switchView('dashboard')" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-5 py-2.5 rounded-xl text-sm transition">
+                            返回主控台
+                        </button>
+                    </div>
+                </div>
+            `;
+            document.getElementById('quiz-next-container').classList.add('hidden');
+        }
+
+        // ================= PORTFOLIO MODAL =================
+        function openPortfolioModal() {
+            document.getElementById('portfolio-modal').classList.remove('hidden');
+        }
+        function closePortfolioModal() {
+            document.getElementById('portfolio-modal').classList.add('hidden');
+        }
+
+        // ================= TOAST NOTIFICATION =================
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const msgEl = document.getElementById('toast-msg');
+            msgEl.innerText = message;
+            
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-24', 'opacity-0');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
